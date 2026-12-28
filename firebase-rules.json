@@ -1,22 +1,20 @@
 {
   "rules": {
-    "gruplar": {
-      "GRUP_KODU": {
-        ".read": true,
-        "start": {
-          ".write": "!data.exists()",
-          ".validate": "newData.val() === now"
-        },
-        "events": {
-          "$id": {
-            ".write": "(!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && data.child('at').val() > now - 600000)",
-            ".validate": "newData.hasChildren(['by', 'to', 'word', 'at']) && newData.child('by').val() !== newData.child('to').val()",
-            "by": { ".validate": "newData.val() === 'Tunahan' || newData.val() === 'Çağrı' || newData.val() === 'Ali'" },
-            "to": { ".validate": "newData.val() === 'Tunahan' || newData.val() === 'Çağrı' || newData.val() === 'Ali'" },
-            "word": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
-            "at": { ".validate": "newData.val() === now" },
-            "$other": { ".validate": false }
-          }
+    "cetele": {
+      ".read": true,
+      "start": {
+        ".write": "!data.exists()",
+        ".validate": "newData.val() === now"
+      },
+      "events": {
+        "$id": {
+          ".write": "(!data.exists() && newData.exists()) || (data.exists() && !newData.exists() && data.child('at').val() > now - 600000)",
+          ".validate": "newData.hasChildren(['by', 'to', 'word', 'at']) && newData.child('by').val() !== newData.child('to').val()",
+          "by": { ".validate": "newData.val() === 'Tunahan' || newData.val() === 'Çağrı' || newData.val() === 'Ali'" },
+          "to": { ".validate": "newData.val() === 'Tunahan' || newData.val() === 'Çağrı' || newData.val() === 'Ali'" },
+          "word": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+          "at": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
         }
       }
     }

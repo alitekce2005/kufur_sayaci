@@ -146,14 +146,6 @@ dialog label { display: block; margin: 16px 0 4px; font-weight: 600; }
   </form>
   <button class="cancel" id="cancel">Vazgeç</button>
 </dialog>
-<dialog class="sheet" id="codeBox">
-  <h2>Grup kodu</h2>
-  <p id="codeMsg">Skorları görmek için grubun kodunu yaz.</p>
-  <form id="codeForm" class="row">
-    <input id="code" aria-label="Grup kodu" required pattern="[A-Za-z0-9_\-]+" title="Harf, rakam, - ve _" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <button>Gir</button>
-  </form>
-</dialog>
 
 <script>
 // Firebase Realtime Database adresi, örnek: https://proje-default-rtdb.europe-west1.firebasedatabase.app
@@ -382,7 +374,8 @@ function apply({ path, data }, merge) {
   else node[last] = data;
 }
 
-let base = '/db', stream;
+const base = DB_URL ? DB_URL.replace(/\/+$/, '') + '/cetele' : '/db';
+let stream;
 function connect() {
   stream?.close();
   const s = stream = new EventSource(base + '.json');
@@ -398,43 +391,17 @@ function connect() {
   };
   s.addEventListener('put', receive(false));
   s.addEventListener('patch', receive(true));
-  s.onerror = async () => {
+  s.onerror = () => {
     online = false;
     if (tree) render(); else $('status').textContent = 'Bağlanılamadı, tekrar deneniyor…';
-    if (s.readyState !== EventSource.CLOSED) return;
-    // Tarayıcı vazgeçti: kod mu yanlış, yoksa geçici bir sorun mu?
-    const status = await fetch(base + '/start.json').then((r) => r.status, () => 0);
-    if (s !== stream) return;
-    if (DB_URL && (status === 401 || status === 403)) askCode('Bu kod çalışmadı. Kontrol edip tekrar yaz.');
-    else setTimeout(() => { if (s === stream) connect(); }, 5000);
+    // Tarayıcı kendisi tekrar denemeyi bıraktıysa biz deneriz
+    if (s.readyState === EventSource.CLOSED) setTimeout(() => { if (s === stream) connect(); }, 5000);
   };
 }
 
-function useCode(code) {
-  base = `${DB_URL.replace(/\/+$/, '')}/gruplar/${code}`;
-  try { localStorage.setItem('kod', code); } catch {}
-  connect();
-}
-function askCode(msg) {
-  if (msg) $('codeMsg').textContent = msg;
-  if (!$('codeBox').open) $('codeBox').showModal();
-}
-$('codeBox').oncancel = (e) => e.preventDefault();
-$('codeForm').onsubmit = (e) => {
-  e.preventDefault();
-  $('codeBox').close();
-  useCode($('code').value);
-};
-
 render();
 setInterval(render, 60000);
-if (!DB_URL) connect();
-else {
-  let code = location.hash.match(/^#kod=([\w-]+)$/)?.[1];
-  if (code) history.replaceState(null, '', location.pathname);
-  else try { code = localStorage.getItem('kod'); } catch {}
-  if (code) useCode(code); else askCode();
-}
+connect();
 </script>
 </body>
 </html>
