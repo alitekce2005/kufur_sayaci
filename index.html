@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14513f">
+<title>Küfür çetelesi</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314513f'/><path d='M8 7v18M13 7v18M18 7v18M23 7v18M4 22 28 10' stroke='white' stroke-width='2.4' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Kahvehane masası: yeşil çuha üstünde kareli skor kâğıdı, herkesin kalemi ayrı renk */
+:root {
+  --felt: #14513f; --felt-text: #e3f0ea;
+  --paper: #fbfcfd; --grid: #dfe8f0; --rule: #a9b9c8;
+  --ink: #1d2a36; --soft: #566675;
+  --hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
+  --ui: 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100dvh; background: var(--felt); color: var(--ink);
+  font: 500 1.125rem/1.35 var(--ui);
+  padding: calc(16px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom));
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #f2b632; outline-offset: 2px; }
+main { max-width: 760px; margin: 0 auto; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--felt-text); padding: 0 4px 14px; }
+h1 { font: 600 1.6rem/1.1 var(--ui); }
+.me { background: none; border: 1px solid #6f9f8e; border-radius: 6px; padding: 0 12px; min-height: 44px; }
+
+.sheet {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 18px 18px; border-radius: 3px; box-shadow: 0 6px 18px #06261c80;
+}
+.status { padding: 12px 14px; border-bottom: 2px solid var(--rule); font-size: 1.15rem; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.col { display: flex; flex-direction: column; align-items: center; padding: 14px 8px 12px; color: var(--pen); text-align: center; }
+.col + .col { border-left: 2px solid var(--rule); }
+.name { font: 700 1.75rem/1 var(--hand); }
+.total { font: 700 5.25rem/1 var(--hand); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.facts { color: var(--soft); font-size: 1rem; line-height: 1.3; }
+.tally { flex: 1; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 8px; width: 100%; min-height: 96px; padding: 14px 0; }
+.tally svg { width: 34px; height: 30px; overflow: visible; }
+.tally path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.tally .older { width: 100%; color: var(--soft); font-size: .95rem; }
+.tally .new { stroke-dasharray: 40; animation: draw .3s ease-out; }
+@keyframes draw { from { stroke-dashoffset: 40; } }
+.hit {
+  width: 100%; min-height: 76px; border: 0; border-radius: 8px; background: var(--pen); color: #fff;
+  font-size: 1.25rem; font-weight: 600; line-height: 1.1; padding: 8px 4px; box-shadow: 0 4px 0 var(--pen-dark);
+}
+.hit:active { transform: translateY(4px); box-shadow: none; }
+.own { min-height: 76px; width: 100%; display: grid; place-items: center; border: 2px dashed var(--rule); border-radius: 8px; color: var(--soft); font-size: 1rem; line-height: 1.2; padding: 6px; background: var(--paper); }
+
+.p0 { --pen: #1746a2; --pen-dark: #0e2e6e; }
+.p1 { --pen: #b3202c; --pen-dark: #75121a; }
+.p2 { --pen: #2b3036; --pen-dark: #0d0f12; }
+
+.log { color: var(--felt-text); margin-top: 26px; padding: 0 4px; }
+h2 { font: 600 1.25rem/1.2 var(--ui); margin-bottom: 4px; }
+.log ol { list-style: none; padding: 0; }
+.log li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-bottom: 1px solid #2f6e5a; }
+.log li span { flex: 1; min-width: 0; }
+.log time { color: #b4d1c5; white-space: nowrap; }
+.log button, .toast button { background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 6px; white-space: nowrap; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom));
+  width: max-content; max-width: calc(100% - 24px); display: flex; align-items: center; gap: 12px;
+  background: #0b1f18; color: #fff; border-radius: 8px; padding: 4px 16px; min-height: 52px;
+}
+dialog { margin: auto; max-height: calc(100dvh - 24px); overflow-y: auto; width: min(360px, calc(100% - 32px)); border: 0; padding: 24px 20px; color: var(--ink); }
+dialog::backdrop { background: #06261ce0; }
+dialog h2 { font-size: 1.6rem; }
+dialog p { color: var(--soft); margin-bottom: 16px; }
+.pick { display: block; width: 100%; min-height: 60px; margin-top: 10px; border: 2px solid var(--pen); border-radius: 8px; background: var(--paper); color: var(--pen); font: 700 1.9rem/1 var(--hand); }
+
+.words { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); background: var(--rule); gap: 1px; }
+.words button { min-height: 50px; border: 0; background: var(--paper); padding: 6px 8px; font-size: 1.2rem; overflow-wrap: anywhere; }
+.words button:active { background: var(--pen); color: #fff; }
+.words button:focus-visible { outline-offset: -3px; }
+dialog label { display: block; margin: 16px 0 4px; font-weight: 600; }
+.row { display: flex; gap: 8px; }
+.row input { flex: 1; min-width: 0; min-height: 50px; border: 2px solid var(--rule); border-radius: 8px; padding: 0 12px; font: inherit; color: inherit; background: #fff; }
+.row button { min-height: 50px; border: 0; border-radius: 8px; padding: 0 18px; background: var(--pen, var(--ink)); color: #fff; font-weight: 600; }
+.cancel { display: block; width: 100%; min-height: 48px; margin-top: 10px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.log b { font-weight: 600; color: #fff; }
+.log li span { overflow-wrap: anywhere; padding: 6px 0; }
+.log small { display: block; font-size: 1rem; color: #b4d1c5; }
+.more { width: 100%; margin-top: 8px; }
+
+@media (max-width: 639px) {
+  .toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+  .total.long { font-size: 3.6rem; line-height: 5.25rem; }
+}
+@media (min-width: 640px) {
+  body { padding-top: 40px; }
+  h1 { font-size: 2rem; }
+  .col { padding: 20px 18px 18px; }
+  .name { font-size: 2.4rem; }
+  .total { font-size: 8rem; }
+  .facts { font-size: 1.125rem; }
+  .tally { min-height: 130px; gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .tally .new { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Küfür çetelesi</h1>
+    <button class="me" id="me" hidden></button>
+  </header>
+  <section class="sheet">
+    <p class="status" id="status" role="status">Bağlanıyor…</p>
+    <div class="cols" id="cols"></div>
+  </section>
+  <section class="log">
+    <h2>Log</h2>
+    <ol id="log"></ol>
+    <button class="me more" id="more" hidden>Daha eskileri göster</button>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog class="sheet" id="who">
+  <h2>Sen kimsin?</h2>
+  <p>Kendi sayacına basamazsın, diğerleri senin yerine basar.</p>
+  <div id="picks"></div>
+</dialog>
+<dialog class="sheet" id="which" aria-labelledby="whichTitle">
+  <h2 id="whichTitle"></h2>
+  <p>Hangi küfrü etti?</p>
+  <div class="words" id="words"></div>
+  <form id="otherForm">
+    <label for="other">Diğer</label>
+    <div class="row">
+      <input id="other" maxlength="40" required autocomplete="off" placeholder="Küfrü yaz">
+      <button>Ekle</button>
+    </div>
+  </form>
+  <button class="cancel" id="cancel">Vazgeç</button>
+</dialog>
+<dialog class="sheet" id="codeBox">
+  <h2>Grup kodu</h2>
+  <p id="codeMsg">Skorları görmek için grubun kodunu yaz.</p>
+  <form id="codeForm" class="row">
+    <input id="code" aria-label="Grup kodu" required pattern="[A-Za-z0-9_\-]+" title="Harf, rakam, - ve _" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button>Gir</button>
+  </form>
+</dialog>
+
+<script>
+// Firebase Realtime Database adresi, örnek: https://proje-default-rtdb.europe-west1.firebasedatabase.app
+// Boşsa sayfa, server.js ile bilgisayarda çalışır.
+const DB_URL = 'https://kufur-daaa2-default-rtdb.europe-west1.firebasedatabase.app';
+
+const WORDS = ['Amk', 'Siktir', 'Sikerim', 'Orospu çocuğu', 'Piç', 'Göt', 'Yarrak', 'Taşak',
+  'Puşt', 'Yavşak', 'Şerefsiz', 'Kahpe', 'Bok', 'Gerizekâlı'];
+const UNDO_MS = 10 * 60 * 1000;
+const NAMES = ['Tunahan', 'Çağrı', 'Ali'];
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+const NS = 'http://www.w3.org/2000/svg';
+const STROKES = ['M5 3 4 27', 'M12 2 12.5 28', 'M20 3 19 27', 'M27 2 27.5 28', 'M0 23 33 7'];
+const GROUPS = 10;
+
+let me = null, tree = null, online = false, toastTimer, target = null, shown = 30;
+const seen = {};
+try { me = localStorage.getItem('ben'); } catch {}
+if (!NAMES.includes(me)) me = null;
+
+const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
+const day = (t) => dayFormat.format(t);
+
+function compute(now) {
+  const events = Object.entries(tree.events || {}).map(([id, e]) => ({ id, ...e })).sort((a, b) => a.at - b.at);
+  const start = Math.min(tree.start ?? now, events[0]?.at ?? now);
+  const today = day(now);
+  return {
+    events,
+    dayNo: Math.round((Date.parse(today) - Date.parse(day(start))) / 86400000) + 1,
+    players: NAMES.map((name) => {
+      const mine = events.filter((e) => e.to === name);
+      return {
+        name,
+        total: mine.length,
+        today: mine.filter((e) => day(e.at) === today).length,
+        cleanSince: mine.at(-1)?.at ?? start,
+      };
+    }),
+  };
+}
+
+function ago(ms) {
+  const m = Math.max(0, Math.floor(ms / 60000));
+  if (m < 1) return 'az';
+  if (m < 60) return m + ' dk';
+  const h = Math.floor(m / 60);
+  return h < 24 ? h + ' saat' : Math.floor(h / 24) + ' gün';
+}
+
+function tally(total, animateFrom) {
+  const box = el('div', 'tally');
+  box.setAttribute('aria-hidden', 'true');
+  const groups = Math.ceil(total / 5);
+  const first = Math.max(0, groups - GROUPS);
+  if (first) box.append(el('div', 'older', 'öncesi: ' + first * 5));
+  for (let g = first; g < groups; g++) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 33 30');
+    for (let i = 0; i < Math.min(5, total - g * 5); i++) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', STROKES[i]);
+      if (g * 5 + i >= animateFrom) p.setAttribute('class', 'new');
+      svg.append(p);
+    }
+    box.append(svg);
+  }
+  return box;
+}
+
+function summary(players) {
+  const min = Math.min(...players.map((p) => p.total));
+  const max = Math.max(...players.map((p) => p.total));
+  if (max === 0) return 'Henüz kimse küfretmedi.';
+  const best = players.filter((p) => p.total === min).map((p) => p.name);
+  if (best.length === 3) return 'Üçünüz berabere.';
+  return best.length === 2 ? `${best.join(' ve ')} önde, ikisi de ${min}.` : `${best[0]} önde, en az küfür onda.`;
+}
+
+function render() {
+  $('me').hidden = !me;
+  $('me').textContent = 'Ben: ' + me;
+  if (!tree) return;
+  const now = Date.now();
+  const state = compute(now);
+  $('status').textContent = online
+    ? `${state.dayNo}. gün. ${summary(state.players)}`
+    : 'Bağlantı koptu, tekrar deneniyor…';
+
+  // Odak, yeniden çizimde kaybolmasın
+  const focused = document.activeElement?.dataset?.key;
+
+  $('cols').replaceChildren(...state.players.map((p, i) => {
+    const col = el('article', 'col p' + i);
+    const since = ago(now - p.cleanSince);
+    const clean = since !== 'az' ? since + ' temiz' : p.total ? 'yeni küfretti' : 'tertemiz';
+    col.append(
+      el('h2', 'name', p.name),
+      el('div', p.total > 99 ? 'total long' : 'total', p.total),
+      el('div', 'facts', 'bugün ' + p.today),
+      el('div', 'facts', clean),
+      tally(p.total, seen[p.name] ?? p.total),
+    );
+    seen[p.name] = p.total;
+    if (p.name === me) col.append(el('div', 'own', 'Senin sayacın'));
+    else {
+      const b = el('button', 'hit', 'Küfretti');
+      b.setAttribute('aria-label', p.name + ' küfretti, küfrü seç');
+      b.dataset.key = 'hit' + i;
+      b.onclick = () => askWhich(p.name, i);
+      col.append(b);
+    }
+    return col;
+  }));
+
+  $('log').replaceChildren(...(state.events.length ? state.events.slice(-shown).reverse().map((e) => {
+    const li = el('li');
+    const line = el('span');
+    line.append(el('b', '', e.to), ': ' + e.word, el('small', '', e.by + ' yazdı'));
+    li.append(line);
+    if (e.by === me && now - e.at < UNDO_MS) {
+      const b = el('button', '', 'Geri al');
+      b.dataset.key = e.id;
+      b.onclick = () => undo(e.id);
+      li.append(b);
+    }
+    const t = ago(now - e.at);
+    const time = el('time', '', t === 'az' ? 'az önce' : t + ' önce');
+    time.dateTime = new Date(e.at).toISOString();
+    time.title = new Date(e.at).toLocaleString('tr-TR');
+    li.append(time);
+    return li;
+  }) : [el('li', '', 'Çetele boş. Biri küfredince adının altındaki düğmeye basın.')]));
+
+  $('more').hidden = state.events.length <= shown;
+
+  if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus({ preventScroll: true });
+}
+
+function toast(text, undoId) {
+  clearTimeout(toastTimer);
+  $('toast').replaceChildren(el('span', '', text));
+  if (undoId) {
+    const b = el('button', '', 'Geri al');
+    b.onclick = () => undo(undoId);
+    $('toast').append(b);
+  }
+  $('toast').hidden = false;
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+}
+
+async function write(method, id, body) {
+  let res;
+  try {
+    res = await fetch(`${base}/events/${id}.json`, { method, body: body && JSON.stringify(body) });
+  } catch { throw new Error('Bağlantı yok, kaydedilmedi.'); }
+  if (!res.ok) throw new Error(method === 'DELETE' ? 'Geri alınamadı, süresi dolmuş olabilir.' : 'Kaydedilemedi.');
+}
+
+async function add(to, word) {
+  $('which').close();
+  navigator.vibrate?.(30);
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  try {
+    await write('PUT', id, { by: me, to, word, at: { '.sv': 'timestamp' } });
+    toast(`${to}: ${word}. Yazıldı.`, id);
+  } catch (e) { toast(e.message); }
+}
+async function undo(id) {
+  try {
+    await write('DELETE', id);
+    toast('Geri alındı.');
+  } catch (e) { toast(e.message); }
+}
+
+function askWhich(name, i) {
+  if (!me) return askWho();
+  target = name;
+  $('which').className = 'sheet p' + i;
+  $('whichTitle').textContent = name + ' küfretti';
+  $('other').value = '';
+  $('which').showModal();
+  $('which').scrollTop = 0;
+}
+$('words').append(...WORDS.map((w) => {
+  const b = el('button', '', w);
+  b.onclick = () => add(target, w);
+  return b;
+}));
+$('otherForm').onsubmit = (e) => {
+  e.preventDefault();
+  const word = $('other').value.trim();
+  if (word) add(target, word);
+};
+$('cancel').onclick = () => $('which').close();
+$('more').onclick = () => { shown += 50; render(); };
+
+function askWho() { if (!$('who').open) $('who').showModal(); }
+NAMES.forEach((name, i) => {
+  const b = el('button', 'pick p' + i, name);
+  b.onclick = () => {
+    me = name;
+    try { localStorage.setItem('ben', name); } catch {}
+    $('who').close();
+    render();
+  };
+  $('picks').append(b);
+});
+$('me').onclick = askWho;
+
+// Firebase akışı: önce tüm veri, sonra sadece değişen yol gelir
+function apply({ path, data }, merge) {
+  const keys = path.split('/').filter(Boolean);
+  if (!keys.length) { tree = merge ? { ...tree, ...data } : data || {}; return; }
+  let node = tree;
+  for (const k of keys.slice(0, -1)) node = node[k] ??= {};
+  const last = keys.at(-1);
+  if (merge) node[last] = { ...node[last], ...data };
+  else if (data === null) delete node[last];
+  else node[last] = data;
+}
+
+let base = '/db', stream;
+function connect() {
+  stream?.close();
+  const s = stream = new EventSource(base + '.json');
+  const receive = (merge) => (m) => {
+    const first = !tree;
+    apply(JSON.parse(m.data), merge);
+    online = true;
+    if (first && !tree.start) {
+      fetch(base + '/start.json', { method: 'PUT', body: '{".sv":"timestamp"}' }).catch(() => {});
+    }
+    render();
+    if (first && !me) askWho();
+  };
+  s.addEventListener('put', receive(false));
+  s.addEventListener('patch', receive(true));
+  s.onerror = async () => {
+    online = false;
+    if (tree) render(); else $('status').textContent = 'Bağlanılamadı, tekrar deneniyor…';
+    if (s.readyState !== EventSource.CLOSED) return;
+    // Tarayıcı vazgeçti: kod mu yanlış, yoksa geçici bir sorun mu?
+    const status = await fetch(base + '/start.json').then((r) => r.status, () => 0);
+    if (s !== stream) return;
+    if (DB_URL && (status === 401 || status === 403)) askCode('Bu kod çalışmadı. Kontrol edip tekrar yaz.');
+    else setTimeout(() => { if (s === stream) connect(); }, 5000);
+  };
+}
+
+function useCode(code) {
+  base = `${DB_URL.replace(/\/+$/, '')}/gruplar/${code}`;
+  try { localStorage.setItem('kod', code); } catch {}
+  connect();
+}
+function askCode(msg) {
+  if (msg) $('codeMsg').textContent = msg;
+  if (!$('codeBox').open) $('codeBox').showModal();
+}
+$('codeBox').oncancel = (e) => e.preventDefault();
+$('codeForm').onsubmit = (e) => {
+  e.preventDefault();
+  $('codeBox').close();
+  useCode($('code').value);
+};
+
+render();
+setInterval(render, 60000);
+if (!DB_URL) connect();
+else {
+  let code = location.hash.match(/^#kod=([\w-]+)$/)?.[1];
+  if (code) history.replaceState(null, '', location.pathname);
+  else try { code = localStorage.getItem('kod'); } catch {}
+  if (code) useCode(code); else askCode();
+}
+</script>
+</body>
+</html>
